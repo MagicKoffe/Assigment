@@ -32,7 +32,8 @@ struct cellStruct
 struct robotStruct
 {
     cellStruct robotPos = {-1, -1, 'R'};
-    vector<cellStruct> discoveredDirtCells;
+    vector<cellStruct> cleanedCells;
+    int foundCells = 0;
 };
 
 struct mapStruct
@@ -243,12 +244,11 @@ void revealCells(mapStruct &map, robotStruct &roomba)
             int ny = roomba.robotPos.y + dy;
             int nx = roomba.robotPos.x + dx;
 
-            map.mapCells[ny * columns + nx].hidden = false;
-
-            if (map.mapCells[ny * columns + nx].type == 'D' && !checkIfCellAlreadyAdded(roomba.discoveredDirtCells, map.mapCells[ny * columns + nx]))
-            {
-                roomba.discoveredDirtCells.push_back(map.mapCells[ny * columns + nx]);
+            if(map.mapCells[ny * columns + nx].hidden){
+                map.mapCells[ny * columns + nx].hidden = false;
+                roomba.foundCells++;
             }
+
         }
     }
 }
@@ -262,23 +262,9 @@ void robotMove(robotStruct &robot, mapStruct &map, int xMove, int yMove)
     robot.robotPos.y += yMove;
 
     if (map.mapCells[robot.robotPos.y * map.nCol + robot.robotPos.x].type == 'D')
-    {
-        int dirtX = robot.robotPos.x;
-        int dirtY = robot.robotPos.y;
-
-        int index = -1;
-
-        // Remove dirt cell from found cell
-        for (int i = 0; i < robot.discoveredDirtCells.size(); i++)
-        {
-            if (robot.discoveredDirtCells[i].x == dirtX && robot.discoveredDirtCells[i].y == dirtY)
-            {
-                index = i;
-                break;
-            }
-        }
-
-        robot.discoveredDirtCells.erase(robot.discoveredDirtCells.begin() + index);
+    {   
+        //Add to list of cleaned cells
+        robot.cleanedCells.push_back(map.mapCells[robot.robotPos.y * map.nCol + robot.robotPos.x]);
     }
 
     map.mapCells[robot.robotPos.y * map.nCol + robot.robotPos.x].type = 'R';
@@ -400,13 +386,13 @@ int BFS(mapStruct map, robotStruct robot, bool lookingForDirt)
     return -1;
 }
 
-void showFinalResult()
+void showFinalResult(robotStruct robot, int totalSteps, int originalDirtyTiles)
 {
-    /*Simulation finished.
-    Total steps: 42
-    Dirty items available: 10
-    Cells discovered: 30
-    Dirty items cleaned: 5*/
+    cout << "Simulation finished.\n" << endl;
+    cout << "Total steps: " << totalSteps << "\n";
+    cout << "Dirty cells available: " << originalDirtyTiles << "\n";
+    cout << "Cells cleaned: " << robot.cleanedCells.size() << "\n";
+    cout << "Cells discovered: " << to_string(robot.foundCells) << "\n";
 }
 
 bool updateSim(robotStruct &robot, mapStruct &map)
@@ -439,7 +425,7 @@ int main()
     robotStruct robot;
     mapStruct map;
     vector<mapStruct> mapSteps;
-    string fileName = "map3.txt";
+    string fileName = "mapTest2.txt";
 
     vector<cellStruct> emptyCells;
     vector<cellStruct> blockedCells;
@@ -455,7 +441,7 @@ int main()
 
     if (robot.robotPos.x == -1)
     {
-        cout << "NO STARTING POINT FOR robotStruct FOUND, ASSIGNING RANDOM LOCATION" << endl;
+        cout << "NO STARTING POINT FOR ROBOT FOUND, ASSIGNING RANDOM LOCATION" << endl;
         assignRobotStart(map, emptyCells, robot.robotPos);
     }
 
@@ -496,6 +482,7 @@ int main()
 
     for (int i = 0; i < maxSteps; i++)
     {
+        currentSteps++;
         Sleep(sleepTime);
         system("cls");
 
@@ -504,13 +491,16 @@ int main()
         updateCurrentSteps(map, mapSteps);
         if(!updateSim(robot, map))
         {
-            cout << "NO POSSIBLE MOVES LEFT, SIM ENDING EARLY";
+            cout << "NO POSSIBLE MOVES LEFT, SIM ENDING EARLY\n";
+            cout << endl;
             break;
         }
 
         cout << endl;
 
     }
+
+    showFinalResult(robot, currentSteps, dirtyCells.size());
 
     if (trackingOutput)
     {
