@@ -103,25 +103,21 @@ bool readMapFromFile(mapStruct &map, robotStruct &robot, vector<cellStruct> &emp
             // Assign the cellStruct to its correct vector
             cellStruct newCell = {i, currentCol, newLine[i], false};
 
-            if (newCell.type == 'R')
-            {
-                robot.robotPos = newCell;
-            }
+            switch(newCell.type){
+                case 'S':
+                    robot.robotPos = newCell;
+                    break;
+                case '.':
+                    emptyC.push_back(newCell);
+                    break;
+                case '#':
+                    blockedC.push_back(newCell);
+                    break;
+                case 'D':
+                    dirtyC.push_back(newCell);
 
-            if (newCell.type == '.')
-            {
-                emptyC.push_back(newCell);
-            }
+            }    
 
-            if (newCell.type == '#')
-            {
-                blockedC.push_back(newCell);
-            }
-
-            if (newCell.type == 'D')
-            {
-                dirtyC.push_back(newCell);
-            }
 
             map.mapCells.push_back(newCell);
         }
