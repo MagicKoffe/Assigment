@@ -214,18 +214,6 @@ void startSim(mapStruct &map)
     }
 }
 
-bool checkIfCellAlreadyAdded(vector<cellStruct> list, cellStruct check)
-{
-    for (int i = 0; i < list.size(); i++)
-    {
-        if (check.x == list[i].x && check.y == list[i].y)
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
 
 // Reveals the 8 surrounding cells around the robotStruct
 void revealCells(mapStruct &map, robotStruct &roomba)
