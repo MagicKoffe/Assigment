@@ -10,17 +10,6 @@
 
 using namespace std;
 
-/*
-//////////////////////////////////////////////
-URGENT FIX SPAWN.
-
-'S' IS WHERE robotStruct SPAWNS NOT WHERE R
-
-PLACE R ON S RATHER THAN JUST WHERE R IS
-
-//////////////////////////////////////////////
-*/
-
 // Structure for a cellStruct on the grid
 struct cellStruct
 {
@@ -141,11 +130,12 @@ string convertMapToString(mapStruct step, int row, int col)
             cellStruct currentCell = step.mapCells[r * col + c];
             if (currentCell.hidden == true)
             {
-                mapString += "?";
+                mapString += "? ";
             }
             else
             {
                 mapString += currentCell.type;
+                mapString += " ";
             }
         }
         mapString += "\n";
@@ -212,9 +202,14 @@ void startSim(mapStruct &map)
 {
     for (int i = 0; i < map.mapCells.size(); i++)
     {
-        if (map.mapCells[i].type != 'R')
+        if (map.mapCells[i].type != 'S')
         {
             map.mapCells[i].hidden = true;
+        }
+
+        if (map.mapCells[i].type == 'S')
+        {
+            map.mapCells[i].type = 'R';
         }
     }
 }
@@ -421,7 +416,7 @@ int main()
     cout << "================= Roomba simulator =================" << endl;
     // Store rows, cols
     int currentSteps = 0;
-    int maxSteps = 1000;
+    int maxSteps = 300;
     robotStruct robot;
     mapStruct map;
     vector<mapStruct> mapSteps;
@@ -491,13 +486,18 @@ int main()
         updateCurrentSteps(map, mapSteps);
         if(!updateSim(robot, map))
         {
-            cout << "NO POSSIBLE MOVES LEFT, SIM ENDING EARLY\n";
+            cout << "NO POSSIBLE MOVES LEFT, SIM ENDING\n";
             cout << endl;
             break;
         }
 
         cout << endl;
+    }
 
+    if(currentSteps == maxSteps)
+    {
+        cout << "MAX STEPS REACHED, SIM ENDING EARLY\n";
+        cout << endl;
     }
 
     showFinalResult(robot, currentSteps, dirtyCells.size());
