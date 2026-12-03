@@ -7,6 +7,7 @@
 #include <queue>
 #include <windows.h>
 #include <cstdlib>
+#include <sstream> 
 
 using namespace std;
 
@@ -88,33 +89,49 @@ bool readMapFromFile(mapStruct &map, robotStruct &robot, vector<cellStruct> &emp
 {
     // Read from the text file
     string filePath = "dataset/" + fileName;
-    cout << filePath;
     ifstream readFile(filePath);
     if (!readFile.is_open())
     {
-        cerr << "FILE NOT OPENED" << endl;
+        cerr << "Error: could not open " << filePath << endl;
+        return false;
+    }
+
+    string newLine = "";
+    if(!getline(readFile, newLine)){
+        cerr << "Error: " << filePath << " is empty\n";
         return false;
     }
 
     // Collect the row and column number
-    readFile >> map.nRow >> map.nCol;
+    istringstream header(newLine);
+    string extra;
+    if (!(header >> map.nRow >> map.nCol) || (header >> extra))
+    {
+        cerr << "Error: line 1 must be two numbers: <rows> <columns>\n";
+        return false;
+    }
 
-    // read past the first line, since that contains the row and column number
-    readFile.ignore();
-
-    string newLine = "";
+    if(map.nRow > 25 || map.nCol > 25 || map.nCol < 5 || map.nRow < 5){
+        cerr << "Error: invalid map size (" << map.nRow <<", " << map.nCol <<") , map must be between 5x5 and 25x25 size" << endl;
+        return false;
+    }
 
     // reserve the amount of memory needed for the full grid
     map.mapCells.reserve(map.nRow * map.nCol);
 
-    int currentCol = 0;
+    int row = 0;
     // Use a while loop together with the getline() function to read the file line by line
     while (getline(readFile, newLine))
     {
+        if(newLine.length() != map.nCol){
+            cerr << "Error: File says there are " << map.nCol << " columns, but " << newLine.length() <<" columns were read instead" << endl;
+            return false;
+        }
+
         for (int i = 0; i < newLine.length(); i++)
         {
             // Assign the cellStruct to its correct vector
-            cellStruct newCell = {i, currentCol, newLine[i], false};
+            cellStruct newCell = {i, row, newLine[i], false};
 
             switch (newCell.type)
             {
@@ -133,7 +150,12 @@ bool readMapFromFile(mapStruct &map, robotStruct &robot, vector<cellStruct> &emp
 
             map.mapCells.push_back(newCell);
         }
-        currentCol++;
+        row++;
+    }
+
+    if(row != map.nRow){
+        cerr << "Error: File says there are " << map.nRow << " rows, but " << row <<" rows were read instead" << endl;
+        return false;
     }
 
     // Close the file
@@ -437,10 +459,21 @@ bool updateSim(robotStruct &robot, mapStruct &map)
 
 int main(int argc, char *argv[])
 {
+
+    if(argc != 3){
+        cerr << "Error: Invalid number of arguments given, expected 2, received " << argc - 1;
+        return 1;
+    }
+
+    if(atoi(argv[1]) <= 0){
+        cerr << "Error: Invalid value for steps given, must be greater than 0";
+        return 1;
+    }
+
     int maxSteps = 300;
     maxSteps = atoi(argv[1]);
 
-    string fileName = "map2.txt";
+    string fileName;
     fileName = argv[2];
 
     cout << "================= Roomba simulator =================" << endl;
@@ -459,7 +492,7 @@ int main(int argc, char *argv[])
     if (!readMapFromFile(map, robot, emptyCells, blockedCells, dirtyCells, fileName))
     {
         cerr << "ERROR IN READING FILE" << endl;
-        return 0;
+        return 1;
     }
 
     if (robot.robotPos.x == -1)
@@ -475,7 +508,6 @@ int main(int argc, char *argv[])
     cout << "robotStruct starting pos: (" << robot.robotPos.x + 1 << ", " << robot.robotPos.y + 1 << ")" << endl;
 
     string runSim;
-    int simSpeed;
 
     bool validInput = false;
 
@@ -486,7 +518,6 @@ int main(int argc, char *argv[])
 
         if(runSim.size() > 1){
             cout << "ENTER A VALID INPUT\n";
-            continue;
         }
 
         runSim[0] = toupper(runSim[0]);
@@ -497,7 +528,7 @@ int main(int argc, char *argv[])
         }
         else if(runSim == "N"){
             cout << "Simulation ended" << endl;
-            return 0;
+            return 1;
         }
         else{
             cout << "ENTER A VALID INPUT\n";
@@ -510,7 +541,7 @@ int main(int argc, char *argv[])
     for (int i = 0; i < maxSteps; i++)
     {
         currentSteps++;
-        Sleep(30);
+        Sleep(50);
         system("cls");
 
         cout << "Step: " << currentSteps << "\n";
