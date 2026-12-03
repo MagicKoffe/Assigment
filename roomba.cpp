@@ -12,7 +12,7 @@ using namespace std;
 
 /*
 !!!!!!!!!!!!TO DO!!!!!!!!!!!!!!!!
-1. Out of bound managing for robot
+1. 
 
 2. File validation
 
@@ -88,7 +88,9 @@ void drawMap(mapStruct map)
 bool readMapFromFile(mapStruct &map, robotStruct &robot, vector<cellStruct> &emptyC, vector<cellStruct> &blockedC, vector<cellStruct> &dirtyC, string fileName)
 {
     // Read from the text file
-    ifstream readFile(fileName);
+    string filePath = "dataset/" + fileName;
+    cout << filePath;
+    ifstream readFile(filePath);
     if (!readFile.is_open())
     {
         cerr << "FILE NOT OPENED" << endl;
@@ -167,9 +169,10 @@ string convertMapToString(mapStruct step, int row, int col)
     return mapString;
 }
 
-void saveStepsToFile(vector<mapStruct> stepList, string summary)
+void saveStepsToFile(string fileName, vector<mapStruct> stepList, string summary)
 {
     string output;
+    string finalFileName = "outputs/" + fileName + "_output.log";
 
     int row = stepList[0].nRow;
     int col = stepList[0].nCol;
@@ -190,7 +193,7 @@ void saveStepsToFile(vector<mapStruct> stepList, string summary)
     output += summary;
 
     ofstream outputFile;
-    outputFile.open("output.log");
+    outputFile.open(finalFileName);
     outputFile << output;
     outputFile.close();
 }
@@ -533,7 +536,7 @@ int main(int argc, char *argv[])
 
     if (trackingOutput)
     {
-        saveStepsToFile(mapSteps, finalSummary);
+        saveStepsToFile(fileName, mapSteps, finalSummary);
     }
 
     return 0;
