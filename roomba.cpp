@@ -18,7 +18,7 @@ using namespace std;
 
 3. Command line validations
 
-4. Change output to .log files instead
+4. 
 
 5. Handle lowercase y and ask for valid input on number and letter
 
@@ -162,7 +162,7 @@ string convertMapToString(mapStruct step, int row, int col)
     return mapString;
 }
 
-void saveStepsToFile(vector<mapStruct> stepList)
+void saveStepsToFile(vector<mapStruct> stepList, string summary)
 {
     string output;
 
@@ -182,8 +182,10 @@ void saveStepsToFile(vector<mapStruct> stepList)
         output += convertMapToString(stepList[i], row, col);
     }
 
+    output += summary;
+
     ofstream outputFile;
-    outputFile.open("output.txt");
+    outputFile.open("output.log");
     outputFile << output;
     outputFile.close();
 }
@@ -386,13 +388,20 @@ int BFS(mapStruct map, robotStruct robot, bool lookingForDirt)
     return -1;
 }
 
-void showFinalResult(robotStruct robot, int totalSteps, int originalDirtyTiles)
+string showFinalResult(robotStruct robot, int totalSteps, int originalDirtyTiles)
 {
-    cout << "Simulation finished.\n" << endl;
-    cout << "Total steps: " << totalSteps << "\n";
-    cout << "Dirty cells available: " << originalDirtyTiles << "\n";
-    cout << "Cells cleaned: " << robot.cleanedCells.size() << "\n";
-    cout << "Cells discovered: " << to_string(robot.foundCells) << "\n";
+    string output;
+    output += "Simulation finished.";
+    output += "\n\n";
+    output += "Total steps: " + to_string(totalSteps);
+    output += "\n";
+    output += "Dirty cells available: " + to_string(originalDirtyTiles);
+    output += "\n";
+    output += "Cells cleaned: " + to_string(robot.cleanedCells.size());
+    output += "\n";
+    output += "Cells discovered: " + to_string(robot.foundCells);
+
+    return output;
 }
 
 bool updateSim(robotStruct &robot, mapStruct &map)
@@ -512,11 +521,12 @@ int main(int argc, char *argv[])
         cout << endl;
     }
 
-    showFinalResult(robot, currentSteps, dirtyCells.size());
+    string finalSummary = showFinalResult(robot, currentSteps, dirtyCells.size());
+    cout << finalSummary;
 
     if (trackingOutput)
     {
-        saveStepsToFile(mapSteps);
+        saveStepsToFile(mapSteps, finalSummary);
     }
 
     return 0;
