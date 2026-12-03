@@ -10,6 +10,23 @@
 
 using namespace std;
 
+/*
+!!!!!!!!!!!!TO DO!!!!!!!!!!!!!!!!
+1. Out of bound managing for robot
+
+2. File validation
+
+3. Command line validations
+
+4. Change output to .log files instead
+
+5. Handle lowercase y and ask for valid input on number and letter
+
+6.Update comments for each method(List purpose, params and output)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+*/
+
+
 // Structure for a cellStruct on the grid
 struct cellStruct
 {
