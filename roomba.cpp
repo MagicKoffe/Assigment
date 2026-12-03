@@ -11,22 +11,6 @@
 
 using namespace std;
 
-/*
-!!!!!!!!!!!!TO DO!!!!!!!!!!!!!!!!
-1.
-
-2. File validation
-
-3. Command line validations
-
-4.
-
-5. 
-
-6.Update comments for each method(List purpose, params and output)
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-*/
-
 // Structure for a cellStruct on the grid
 struct cellStruct
 {
@@ -119,6 +103,7 @@ bool readMapFromFile(mapStruct &map, robotStruct &robot, vector<cellStruct> &emp
     // reserve the amount of memory needed for the full grid
     map.mapCells.reserve(map.nRow * map.nCol);
 
+    bool foundStart = false;
     int row = 0;
     // Use a while loop together with the getline() function to read the file line by line
     while (getline(readFile, newLine))
@@ -137,6 +122,7 @@ bool readMapFromFile(mapStruct &map, robotStruct &robot, vector<cellStruct> &emp
             {
             case 'S':
                 robot.robotPos = newCell;
+                foundStart = true;
                 break;
             case '.':
                 emptyC.push_back(newCell);
@@ -146,6 +132,9 @@ bool readMapFromFile(mapStruct &map, robotStruct &robot, vector<cellStruct> &emp
                 break;
             case 'D':
                 dirtyC.push_back(newCell);
+            default:
+                cerr << "Error: invalid character '" << newCell.type << "'\n";
+                return false;
             }
 
             map.mapCells.push_back(newCell);
@@ -155,6 +144,11 @@ bool readMapFromFile(mapStruct &map, robotStruct &robot, vector<cellStruct> &emp
 
     if(row != map.nRow){
         cerr << "Error: File says there are " << map.nRow << " rows, but " << row <<" rows were read instead" << endl;
+        return false;
+    }
+
+    if(!foundStart && emptyC.size() == 0){
+        cerr << "Error: no starting point was specified for robot, but there are no valid cells to start" << endl;
         return false;
     }
 
