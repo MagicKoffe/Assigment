@@ -22,7 +22,7 @@ struct robotStruct
 {
     cellStruct robotPos = {-1, -1, 'R'};
     vector<cellStruct> cleanedCells;
-    int foundCells = 0;
+    int foundCells = 1;
 };
 
 struct mapStruct
@@ -408,7 +408,7 @@ int main()
     robotStruct robot;
     mapStruct map;
     vector<mapStruct> mapSteps;
-    string fileName = "mapTest2.txt";
+    string fileName = "map2.txt";
 
     vector<cellStruct> emptyCells;
     vector<cellStruct> blockedCells;
@@ -432,7 +432,7 @@ int main()
     drawMap(map);
     cout << "Rows = " << map.nRow << ", Col = " << map.nCol << endl;
 
-    cout << "robotStruct starting pos: " << robot.robotPos.x + 1 << ", " << robot.robotPos.y + 1 << endl;
+    cout << "robotStruct starting pos: (" << robot.robotPos.x + 1 << ", " << robot.robotPos.y + 1 << ")" << endl;
 
     string runSim;
     int simSpeed;
@@ -468,10 +468,13 @@ int main()
         currentSteps++;
         Sleep(sleepTime);
         system("cls");
-
+ 
+        cout << "Step: " << currentSteps << "\n";
+        cout << "Discovered map:\n";
         revealCells(map, robot);
         drawMap(map);
         updateCurrentSteps(map, mapSteps);
+        cout << "Current position: (" << robot.robotPos.x + 1 << ", " << robot.robotPos.y + 1 << ")\n"; 
         if(!updateSim(robot, map))
         {
             cout << "NO POSSIBLE MOVES LEFT, SIM ENDING\n";
