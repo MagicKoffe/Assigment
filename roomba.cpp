@@ -12,20 +12,19 @@ using namespace std;
 
 /*
 !!!!!!!!!!!!TO DO!!!!!!!!!!!!!!!!
-1. 
+1.
 
 2. File validation
 
 3. Command line validations
 
-4. 
+4.
 
-5. Handle lowercase y and ask for valid input on number and letter
+5. 
 
 6.Update comments for each method(List purpose, params and output)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 */
-
 
 // Structure for a cellStruct on the grid
 struct cellStruct
@@ -54,7 +53,7 @@ int getIndex(int x, int y, int nCol)
     return y * nCol + x;
 }
 
-bool inBounds(const mapStruct& map, int x, int y)
+bool inBounds(const mapStruct &map, int x, int y)
 {
     return x >= 0 && x < map.nCol && y >= 0 && y < map.nRow;
 }
@@ -117,21 +116,20 @@ bool readMapFromFile(mapStruct &map, robotStruct &robot, vector<cellStruct> &emp
             // Assign the cellStruct to its correct vector
             cellStruct newCell = {i, currentCol, newLine[i], false};
 
-            switch(newCell.type){
-                case 'S':
-                    robot.robotPos = newCell;
-                    break;
-                case '.':
-                    emptyC.push_back(newCell);
-                    break;
-                case '#':
-                    blockedC.push_back(newCell);
-                    break;
-                case 'D':
-                    dirtyC.push_back(newCell);
-
-            }    
-
+            switch (newCell.type)
+            {
+            case 'S':
+                robot.robotPos = newCell;
+                break;
+            case '.':
+                emptyC.push_back(newCell);
+                break;
+            case '#':
+                blockedC.push_back(newCell);
+                break;
+            case 'D':
+                dirtyC.push_back(newCell);
+            }
 
             map.mapCells.push_back(newCell);
         }
@@ -177,7 +175,9 @@ void saveStepsToFile(string fileName, vector<mapStruct> stepList, string summary
     int row = stepList[0].nRow;
     int col = stepList[0].nCol;
 
-    output += "FULL MAP:\n" ;
+    output += "FULL MAP:\n";
+    output += "Map size: " + to_string(col) + " columns, " + to_string(row) + " rows.\n";
+    output += "Total cells: " + to_string(row * col) + "\n";
     output += convertMapToString(stepList[0], row, col);
 
     output += "SIMULATION START\n";
@@ -241,7 +241,6 @@ void startSim(mapStruct &map)
     }
 }
 
-
 // Reveals the 8 surrounding cells around the robotStruct
 void revealCells(mapStruct &map, robotStruct &roomba)
 {
@@ -254,14 +253,14 @@ void revealCells(mapStruct &map, robotStruct &roomba)
             int ny = roomba.robotPos.y + dy;
             int nx = roomba.robotPos.x + dx;
 
-            if (!inBounds(map, nx, ny)) 
+            if (!inBounds(map, nx, ny))
                 continue;
 
-            if(map.mapCells[ny * columns + nx].hidden){
+            if (map.mapCells[ny * columns + nx].hidden)
+            {
                 map.mapCells[ny * columns + nx].hidden = false;
                 roomba.foundCells++;
             }
-
         }
     }
 }
@@ -275,8 +274,8 @@ void robotMove(robotStruct &robot, mapStruct &map, int xMove, int yMove)
     robot.robotPos.y += yMove;
 
     if (map.mapCells[robot.robotPos.y * map.nCol + robot.robotPos.x].type == 'D')
-    {   
-        //Add to list of cleaned cells
+    {
+        // Add to list of cleaned cells
         robot.cleanedCells.push_back(map.mapCells[robot.robotPos.y * map.nCol + robot.robotPos.x]);
     }
 
@@ -305,7 +304,7 @@ bool isFrontier(mapStruct map, int i)
             int nx = x + dx;
             int ny = y + dy;
 
-            if(!inBounds(map, nx, ny))
+            if (!inBounds(map, nx, ny))
                 continue;
 
             int index = getIndex(nx, ny, map.nCol);
@@ -324,23 +323,24 @@ vector<cellStruct> getNeighbours(mapStruct map, cellStruct cell)
     int cellX = cell.x;
     int cellY = cell.y;
 
-    int DX[4] = {-1,1,0,0};
-    int DY[4] = {0,0,-1,1};
+    int DX[4] = {-1, 1, 0, 0};
+    int DY[4] = {0, 0, -1, 1};
 
     vector<cellStruct> validCells;
 
-    for(int i = 0; i < 4;i++){
-        int nx = cellX + DX[i]; int ny = cellY + DY[i];
+    for (int i = 0; i < 4; i++)
+    {
+        int nx = cellX + DX[i];
+        int ny = cellY + DY[i];
 
-        if(!inBounds(map, nx, ny))
+        if (!inBounds(map, nx, ny))
             continue;
 
-        if(map.mapCells[getIndex(nx, ny, map.nCol)].type != '#' && !map.mapCells[getIndex(nx, ny, map.nCol)].hidden){
+        if (map.mapCells[getIndex(nx, ny, map.nCol)].type != '#' && !map.mapCells[getIndex(nx, ny, map.nCol)].hidden)
+        {
             validCells.push_back({nx, ny});
-        }   
-        
+        }
     }
-
 
     return validCells;
 }
@@ -476,28 +476,32 @@ int main(int argc, char *argv[])
 
     string runSim;
     int simSpeed;
-    cout << "Run current simulation? (Y/N): ";
-    cin >> runSim;
 
-    if (runSim != "Y")
+    bool validInput = false;
+
+    while (!validInput)
     {
-        cout << "Simulation ended" << endl;
-        return 0;
-    }
-    
-    cout << "Enter sim speed: (1 = Slow, 2 = Fast, 3 = instant)";
-    cin >> simSpeed;
+        cout << "Run current simulation? (Y/N): ";
+        cin >> runSim;
 
-    int sleepTime;
+        if(runSim.size() > 1){
+            cout << "ENTER A VALID INPUT\n";
+            continue;
+        }
 
-    if(simSpeed == 1){
-        sleepTime = 100;
-    }
-    else if(simSpeed == 2){
-        sleepTime = 50;
-    }
-    else{
-        sleepTime = 10;
+        runSim[0] = toupper(runSim[0]);
+
+        if (runSim == "Y")
+        {
+            validInput = true;
+        }
+        else if(runSim == "N"){
+            cout << "Simulation ended" << endl;
+            return 0;
+        }
+        else{
+            cout << "ENTER A VALID INPUT\n";
+        }
     }
 
     updateCurrentSteps(map, mapSteps);
@@ -506,16 +510,16 @@ int main(int argc, char *argv[])
     for (int i = 0; i < maxSteps; i++)
     {
         currentSteps++;
-        Sleep(sleepTime);
+        Sleep(30);
         system("cls");
- 
+
         cout << "Step: " << currentSteps << "\n";
         cout << "Discovered map:\n";
         revealCells(map, robot);
         drawMap(map);
         updateCurrentSteps(map, mapSteps);
-        cout << "Current position: (" << robot.robotPos.x + 1 << ", " << robot.robotPos.y + 1 << ")\n"; 
-        if(!updateSim(robot, map))
+        cout << "Current position: (" << robot.robotPos.x + 1 << ", " << robot.robotPos.y + 1 << ")\n";
+        if (!updateSim(robot, map))
         {
             cout << "NO POSSIBLE MOVES LEFT, SIM ENDING\n";
             cout << endl;
@@ -525,7 +529,7 @@ int main(int argc, char *argv[])
         cout << endl;
     }
 
-    if(currentSteps == maxSteps)
+    if (currentSteps == maxSteps)
     {
         cout << "MAX STEPS REACHED, SIM ENDING EARLY\n";
         cout << endl;
