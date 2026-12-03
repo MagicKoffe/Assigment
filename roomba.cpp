@@ -399,21 +399,25 @@ bool updateSim(robotStruct &robot, mapStruct &map)
     return true;
 }
 
-int main()
+int main(int argc, char *argv[])
 {
+    int maxSteps = 300;
+    maxSteps = atoi(argv[1]);
+
+    string fileName = "map2.txt";
+    fileName = argv[2];
+
     cout << "================= Roomba simulator =================" << endl;
     // Store rows, cols
     int currentSteps = 0;
-    int maxSteps = 300;
     robotStruct robot;
     mapStruct map;
     vector<mapStruct> mapSteps;
-    string fileName = "map2.txt";
 
     vector<cellStruct> emptyCells;
     vector<cellStruct> blockedCells;
     vector<cellStruct> dirtyCells;
-    // vector<cellStruct> map;
+
     bool trackingOutput = true;
 
     if (!readMapFromFile(map, robot, emptyCells, blockedCells, dirtyCells, fileName))
