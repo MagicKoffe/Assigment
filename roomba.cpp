@@ -54,6 +54,11 @@ int getIndex(int x, int y, int nCol)
     return y * nCol + x;
 }
 
+bool inBounds(const mapStruct& map, int x, int y)
+{
+    return x >= 0 && x < map.nCol && y >= 0 && y < map.nRow;
+}
+
 // Method that draw the current map
 void drawMap(mapStruct map)
 {
@@ -246,6 +251,9 @@ void revealCells(mapStruct &map, robotStruct &roomba)
             int ny = roomba.robotPos.y + dy;
             int nx = roomba.robotPos.x + dx;
 
+            if (!inBounds(map, nx, ny)) 
+                continue;
+
             if(map.mapCells[ny * columns + nx].hidden){
                 map.mapCells[ny * columns + nx].hidden = false;
                 roomba.foundCells++;
@@ -294,6 +302,9 @@ bool isFrontier(mapStruct map, int i)
             int nx = x + dx;
             int ny = y + dy;
 
+            if(!inBounds(map, nx, ny))
+                continue;
+
             int index = getIndex(nx, ny, map.nCol);
 
             if (map.mapCells[index].hidden)
@@ -310,27 +321,23 @@ vector<cellStruct> getNeighbours(mapStruct map, cellStruct cell)
     int cellX = cell.x;
     int cellY = cell.y;
 
+    int DX[4] = {-1,1,0,0};
+    int DY[4] = {0,0,-1,1};
+
     vector<cellStruct> validCells;
 
-    if (map.mapCells[getIndex(cellX - 1, cellY, map.nCol)].type != '#' && !map.mapCells[getIndex(cellX - 1, cellY, map.nCol)].hidden)
-    {
-        validCells.push_back({cellX - 1, cellY});
+    for(int i = 0; i < 4;i++){
+        int nx = cellX + DX[i]; int ny = cellY + DY[i];
+
+        if(!inBounds(map, nx, ny))
+            continue;
+
+        if(map.mapCells[getIndex(nx, ny, map.nCol)].type != '#' && !map.mapCells[getIndex(nx, ny, map.nCol)].hidden){
+            validCells.push_back({nx, ny});
+        }   
+        
     }
 
-    if (map.mapCells[getIndex(cellX + 1, cellY, map.nCol)].type != '#' && !map.mapCells[getIndex(cellX + 1, cellY, map.nCol)].hidden)
-    {
-        validCells.push_back({cellX + 1, cellY});
-    }
-
-    if (map.mapCells[getIndex(cellX, cellY - 1, map.nCol)].type != '#' && !map.mapCells[getIndex(cellX, cellY - 1, map.nCol)].hidden)
-    {
-        validCells.push_back({cellX, cellY - 1});
-    }
-
-    if (map.mapCells[getIndex(cellX, cellY + 1, map.nCol)].type != '#' && !map.mapCells[getIndex(cellX, cellY + 1, map.nCol)].hidden)
-    {
-        validCells.push_back({cellX, cellY + 1});
-    }
 
     return validCells;
 }
